@@ -1,4 +1,16 @@
-PROMT='%2~ $ '
+# Prompt: last 2 dirs + git branch in parens when inside a repo
+autoload -Uz vcs_info
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats '%F{red}(%b)%f'
+zstyle ':vcs_info:git:*' actionformats '%F{red}(%b|%a)%f'
+# append * to branch when there are uncommitted changes (incl. untracked files)
+zstyle ':vcs_info:git*+set-message:*' hooks git-dirty
++vi-git-dirty() {
+  [[ -n $(git status --porcelain 2>/dev/null | head -n1) ]] && hook_com[branch]+='*'
+}
+precmd_functions+=(vcs_info)
+setopt PROMPT_SUBST
+PROMPT='%F{cyan}%2~%f${vcs_info_msg_0_} $ '
 
 alias ll="ls -alhF"
 

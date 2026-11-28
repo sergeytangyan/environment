@@ -1,0 +1,25 @@
+# Prompt: last 2 dirs (like zsh %2~) + git branch in parens when inside a repo
+__ps1_dir() {
+  local p=${PWD/#"$HOME"/\~}
+  local head=${p%/*/*}
+  [[ -n $head ]] && p=${p#"$head/"}
+  printf '%s' "$p"
+}
+__ps1_git() {
+  local b
+  b=$(git symbolic-ref --short -q HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return
+  [[ -n $(git status --porcelain 2>/dev/null | head -n1) ]] && b+='*'
+  printf '(%s)' "$b"
+}
+PS1='\[\e[36m\]$(__ps1_dir)\[\e[31m\]$(__ps1_git)\[\e[0m\] $ '
+
+alias ll="ls -alhF --group-directories-first"
+
+if command -v fzf >/dev/null; then
+  # ctrl+r; ctrl+t;
+  eval "$(fzf --bash)"   # fzf ≥ 0.48 key bindings + completion
+fi
+
+# Disable XON/XOFF flow control so Ctrl+S doesn't freeze the terminal
+# (and frees Ctrl+S for forward history search)
+[[ $- == *i* ]] && stty -ixon
